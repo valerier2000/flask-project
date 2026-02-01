@@ -1,0 +1,209 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="report-page">
+  <div class="row">
+    <div>
+      <h1 class="report-header">
+        Raport: Przeciętne miesięczne wynagrodzenie brutto
+      </h1>
+      <p class="muted">Źródło: GUS Bank Danych Lokalnych (BDL).</p>
+    </div>
+
+    <form method="post" action="{{ url_for('refresh_data') }}">
+      <button type="submit">Odśwież dane</button>
+    </form>
+  </div>
+
+  {% if insights and insights.latest_year %}
+  <div class="card">
+    <h2>Najważniejsze liczby</h2>
+
+    {% if insights.latest_value is not none %}
+    <p>
+      <strong>Ostatnia wartość (Polska):</strong> {{
+      "%.0f"|format(insights.latest_value) }} PLN ({{ insights.latest_year }})
+    </p>
+    {% endif %} {% if insights.growth_pct is not none and insights.first_year is
+    not none %}
+    <p>
+      <strong>Zmiana od {{ insights.first_year }}:</strong> {{
+      "%.1f"|format(insights.growth_pct) }}%
+    </p>
+    {% endif %} {% if insights.cagr_pct is not none %}
+    <p>
+      <strong>CAGR (średnio rocznie):</strong> {{
+      "%.2f"|format(insights.cagr_pct) }}%
+    </p>
+    {% endif %} {% if insights.yoy_latest_pct is not none %}
+    <p>
+      <strong>Ostatnia dynamika r/r:</strong> {{
+      "%.1f"|format(insights.yoy_latest_pct) }}%
+    </p>
+    {% endif %} {% if insights.voiv_mean is not none %}
+    <p>
+      <strong>Średnia województw ({{ insights.latest_year }}):</strong> {{
+      "%.0f"|format(insights.voiv_mean) }} PLN
+    </p>
+    {% endif %} {% if insights.silesia_value is not none %}
+    <p>
+      <strong>Śląskie ({{ insights.latest_year }}):</strong>
+      {{ "%.0f"|format(insights.silesia_value) }} PLN {% if
+      insights.silesia_rank is not none %} (miejsce {{ insights.silesia_rank
+      }}/{{ insights.voiv_count }}) {% endif %}
+    </p>
+    {% endif %} {% if insights.top3 %}
+    <p>
+      <strong>TOP 3:</strong>
+      {% for name, val in insights.top3 %} {{ name }} ({{ "%.0f"|format(val)
+      }}){% if not loop.last %}, {% endif %} {% endfor %}
+    </p>
+    {% endif %} {% if insights.bottom3 %}
+    <p>
+      <strong>Bottom 3:</strong>
+      {% for name, val in insights.bottom3 %} {{ name }} ({{ "%.0f"|format(val)
+      }}){% if not loop.last %}, {% endif %} {% endfor %}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Polska — trend</h2>
+      <p class="muted">Wartości nominalne wynagrodzenia brutto w czasie.</p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='pl_trend') }}"
+        alt="Trend Polska"
+      />
+      <p class="chart-note">
+        Ten wykres pokazuje, jak zmieniało się przeciętne miesięczne
+        wynagrodzenie brutto w Polsce w kolejnych latach. Oś X to rok, oś Y to
+        kwota w PLN. Rosnąca linia oznacza wzrost płac nominalnych w czasie.
+        Ważne: są to wartości nominalne (bez korekty o inflację), więc część
+        wzrostu może wynikać ze wzrostu cen w gospodarce.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Polska — dynamika r/r (YoY)</h2>
+      <p class="muted">
+        Procentowa zmiana rok do roku (czyli tempo wzrostu/spadku).
+      </p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='pl_yoy') }}"
+        alt="YoY Polska"
+      />
+      <p class="chart-note">
+        Ten wykres pokazuje, jak zmieniało się przeciętne miesięczne
+        wynagrodzenie brutto w Polsce w kolejnych latach. Oś X to rok, oś Y to
+        kwota w PLN. Rosnąca linia oznacza wzrost płac nominalnych w czasie.
+        Ważne: są to wartości nominalne (bez korekty o inflację), więc część
+        wzrostu może wynikać ze wzrostu cen w gospodarce.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Polska — indeks (rok bazowy=100)</h2>
+      <p class="muted">
+        Porównanie względne: pierwszy rok = 100, kolejne pokazują wzrost
+        względem bazy.
+      </p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='pl_index') }}"
+        alt="Indeks Polska"
+      />
+      <p class="chart-note">
+        Indeks pokazuje zmianę względną w porównaniu do pierwszego roku w
+        szeregu, który został ustawiony jako 100. Jeśli indeks w danym roku
+        wynosi np. 180, oznacza to, że wynagrodzenie jest o 80% wyższe niż w
+        roku bazowym. Ten wykres ułatwia szybkie porównywanie skali wzrostu w
+        czasie bez patrzenia na konkretne kwoty.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Polska — średnia krocząca (3 lata)</h2>
+      <p class="muted">
+        Wygładza krótkoterminowe wahania i lepiej pokazuje długofalowy trend.
+      </p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='pl_ma3') }}"
+        alt="Średnia krocząca Polska"
+      />
+      <p class="chart-note">
+        Średnia krocząca (3-letnia) wygładza serię, czyli zmniejsza wpływ
+        krótkotrwałych „skoków” i wahań. Dzięki temu łatwiej zobaczyć
+        długoterminowy trend wzrostu wynagrodzeń. Linia średniej kroczącej jest
+        zwykle „łagodniejsza” niż surowe wartości roczne i lepiej pokazuje
+        ogólny kierunek zmian.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Województwa — pełny ranking ({{ insights.latest_year }})</h2>
+      <p class="muted">
+        Porównanie poziomu wynagrodzeń pomiędzy województwami.
+      </p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='voiv_bar') }}"
+        alt="Ranking województw"
+      />
+      <p class="chart-note">
+        Ten wykres porównuje przeciętne wynagrodzenia brutto między
+        województwami w wybranym roku. Każdy słupek to jedno województwo, a
+        długość słupka oznacza wysokość wynagrodzenia. Ranking pokazuje różnice
+        regionalne: województwa z większym udziałem dużych miast, przemysłu lub
+        usług specjalistycznych często osiągają wyższe wartości niż regiony o
+        innej strukturze gospodarki.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Województwa — rozkład (histogram) ({{ insights.latest_year }})</h2>
+      <p class="muted">
+        Pokazuje, czy wartości są “skupione” czy mocno zróżnicowane.
+      </p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='voiv_hist') }}"
+        alt="Histogram województw"
+      />
+      <p class="chart-note">
+        Histogram pokazuje „rozkład” wynagrodzeń województw, czyli ile
+        województw mieści się w danych przedziałach płac. Jeśli większość
+        słupków skupia się w jednym zakresie, oznacza to, że różnice regionalne
+        są umiarkowane. Jeśli rozkład jest szeroki lub ma „ogon”, oznacza to
+        większe zróżnicowanie – część województw wyraźnie odstaje od reszty.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Województwa — TOP 10 ({{ insights.latest_year }})</h2>
+      <p class="muted">Najwyższe 10 województw w danym roku.</p>
+      <img
+        class="chart"
+        src="{{ url_for('chart', chart_name='voiv_top10') }}"
+        alt="Top 10 województw"
+      />
+      <p class="chart-note">
+        Ten wykres pokazuje 10 województw o najwyższych przeciętnych
+        wynagrodzeniach w danym roku. To „wycinek” pełnego rankingu, który
+        ułatwia analizę liderów bez oglądania całej listy. Dzięki temu szybko
+        widać, które regiony są na szczycie i jak duża jest różnica pomiędzy
+        pierwszymi pozycjami.
+      </p>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="card">
+    <p>Brak danych. Kliknij <strong>Odśwież dane</strong>.</p>
+  </div>
+
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title or "Panel Wynagrodzeń" }}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body class="theme-classic">
+    <header class="topbar">
+      <div class="container">
+        <div class="brand">Panel Wynagrodzeń</div>
+        <nav class="nav">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('logout') }}">Wyloguj</a>
+          {% else %}
+          <a href="{{ url_for('login') }}">Zaloguj się</a>
+          <a href="{{ url_for('register') }}">Zarejestruj się</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top: 60px">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <small>Projekt studencki • Flask + SQLite • GUS BDL</small>
+      </div>
+    </footer>
+  </body>
+</html>

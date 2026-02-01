@@ -1,0 +1,17 @@
+{% extends "base.html" %} {% block content %}
+<div class="page-narrow">
+  <h1>Logowanie</h1>
+  <form method="post" class="card">
+    <label>Email</label>
+    <input name="email" type="email" required />
+
+    <label>Hasło</label>
+    <input name="password" type="password" required />
+
+    <button type="submit">Zaloguj się</button>
+    <p class="muted">
+      Nie masz konta? <a href="{{ url_for('register') }}">Zarejestruj się</a>
+    </p>
+  </form>
+</div>
+{% endblock %}
